@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:e2e": "node --experimental-websocket e2e/workflow.mjs"
+    "test:e2e": "node --experimental-websocket e2e/workflow.mjs",
+    "test:unit": "node --experimental-detect-module --test tests/"
   },
   "dependencies": {
     "lucide-react": "^1.77.0",

@@ -225,9 +225,22 @@ try {
     await page.goto(`${APP}/dashboard`);
     await page.waitForText("Can't connect to SkillSync");
     check(await page.eval("localStorage.getItem('skillsync_token') !== null"), "token was deleted");
+    // BUG-08: the navbar must not offer "Log in" while the student is still logged in
+    check(!(await page.eval("[...document.querySelectorAll('header a')].some((a) => a.innerText.includes('Log in'))")),
+      "navbar shows Log in although the student is logged in");
     await shot("error_offline_on_load");
     await page.stopFailing();
     await page.click("text=Try again");
+    await page.waitForText("Welcome, E2E!");
+  });
+
+  // BUG-06: unknown URLs showed Next.js's default black 404 screen with no way back
+  await step("Navigation: an unknown URL shows the SkillSync 404 page with a way back", async () => {
+    await page.goto(`${APP}/this-page-does-not-exist`);
+    await page.waitForText("Page not found");
+    await shot("not_found_page");
+    await page.click("text=Go to dashboard");
+    await page.waitFor("location.pathname === '/dashboard'");
     await page.waitForText("Welcome, E2E!");
   });
 
@@ -293,6 +306,6 @@ console.log(`\nThe browser made ${log.length} API requests (${page.requests.filt
 if (SHOTS) fs.writeFileSync(path.join(SHOTS, "api-requests.txt"), log.join("\n") + "\n");
 
 const passed = results.filter(Boolean).length;
-const total = 16;
+const total = 17;
 console.log(`\n${passed} of ${total} workflow steps passed.`);
 process.exitCode = passed === total ? 0 : 1;

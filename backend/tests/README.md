@@ -21,7 +21,10 @@ each test and dropped afterwards, so your development data is never touched. Sha
 | `dashboard.test.js` | Dashboard summary (empty, readiness, current week and next task, outdated roadmap), `/health` with the AI service up and down, JSON 404 and invalid JSON (6 tests) |
 | `recommendations.test.js` | Project ranking by missing skills, no career goal, level/limit filters, invalid query (400), project by id (404), schema validation and unique title, 501 for internships (8 tests) |
 
-**Total: 71 tests.**
+| `unit.test.js` | Pure functions without server or database: skill comparison, roadmap builder, project ranking, validators, resume path safety (8 tests) |
+| `regression.test.js` | One test per bug fixed on Day 12 (BUG-01 to BUG-05), see `docs/testing/TEST_REPORT.md` (5 tests) |
+
+**Total: 84 tests.**
 
 ## Testing against the running server
 

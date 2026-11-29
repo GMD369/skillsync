@@ -22,7 +22,7 @@ const HIDDEN_ON = ["/login", "/register"];
 
 // Brushed-metal toolbar with pressed-in tabs for the active page.
 export default function Navbar() {
-  const { user, loading, logout } = useAuth();
+  const { user, loading, logout, connectionError } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -56,7 +56,8 @@ export default function Navbar() {
           </div>
         )}
 
-        {!loading && (
+        {/* No "Log in" buttons while the saved login cannot be checked (BUG-08): the student is still logged in */}
+        {!loading && !(connectionError && !user) && (
           <div className="flex items-center gap-2">
             {user ? (
               <>

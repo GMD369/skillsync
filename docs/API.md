@@ -173,7 +173,7 @@ Each recommendation has the form `{ project, match }`, where `match` contains:
 
 | Tool | How |
 |---|---|
-| **Automated tests** | `cd backend && npm test`. 71 tests; each test file uses its own temporary database. |
+| **Automated tests** | `cd backend && npm test`. 84 tests (API, unit, regression); each test file uses its own temporary database. |
 | **End-to-end check** | Start the server (`npm start`), then run `npm run api:check`. It makes 41 requests (valid and invalid) against the running server with a temporary student, compares each status code with the expected one, and deletes the student afterwards. |
 | **Postman / Thunder Client** | Import [`docs/api/SkillSync.postman_collection.json`](api/SkillSync.postman_collection.json) and run the folders from top to bottom. The Register/Login requests save the JWT in `{{token}}` automatically, and every request has a status-code test. |
 | **cURL** | e.g. `curl http://localhost:5000/api/dashboard -H "Authorization: Bearer <token>"` |

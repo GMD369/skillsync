@@ -8,6 +8,7 @@ const byteLength = (text) => new TextEncoder().encode(text).length;
 export function validateRegisterForm({ name, email, password, confirmPassword }) {
   const errors = {};
   if (name.trim().length < 2) errors.name = "Name must be at least 2 characters";
+  else if (name.trim().length > 60) errors.name = "Name must be at most 60 characters"; // same as the backend (BUG-07)
   if (!EMAIL_REGEX.test(email.trim())) errors.email = "Please enter a valid email address";
   if (password.length < 8) errors.password = "Password must be at least 8 characters";
   else if (byteLength(password) > 72) errors.password = "Password must be at most 72 characters";

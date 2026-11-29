@@ -21,8 +21,9 @@ suggestions and interview practice.
 | **M7 – Recommendations** | 🟡 Project ideas ranked by the skills you are missing ([docs](docs/modules/M7-recommendations.md)); internships planned |
 | M8 – Interview Prep | ⏳ Planned (Should Have) |
 
-**Tests:** 71 backend API tests + 15 AI service tests, all passing. `npm run api:check` tests all endpoints against the running server (41 checks).
-`npm run test:e2e` (frontend) runs the **complete workflow in a real browser** – register → profile → resume → skill gap → roadmap → dashboard → projects → failure handling → delete account (16 steps).
+**Tests:** 84 backend tests (API, unit, regression) + 11 frontend unit tests + 15 AI service tests, all passing. `npm run api:check` tests all endpoints against the running server (41 checks).
+**Testing report:** 50 documented test cases, 8 bugs found and fixed, pending issues – **[docs/testing/TEST_REPORT.md](docs/testing/TEST_REPORT.md)** and [TEST_CASES.md](docs/testing/TEST_CASES.md).
+`npm run test:e2e` (frontend) runs the **complete workflow in a real browser** – register → profile → resume → skill gap → roadmap → dashboard → projects → failure handling → 404 page → delete account (17 steps).
 **Integration:** how the frontend, backend and database work together, and how loading, errors and repeated clicks are handled – **[docs/INTEGRATION.md](docs/INTEGRATION.md)**.
 **API:** 21 working endpoints – full reference in **[docs/API.md](docs/API.md)**, Postman collection in [docs/api/](docs/api/SkillSync.postman_collection.json).
 **Database:** MongoDB with 4 collections (`users`, `careerroles`, `roadmaps`, `projects`) – see **[docs/DATABASE.md](docs/DATABASE.md)**.
@@ -134,7 +135,7 @@ skillsync/
 │   │   ├── data/                seed data (project ideas)
 │   │   └── utils/               validators, JWT helper
 │   ├── scripts/                 seed, database and API-check scripts
-│   └── tests/                   API tests (node:test, 71 tests)
+│   └── tests/                   API, unit and regression tests (node:test, 84 tests)
 │
 ├── ai-service/                  Python + FastAPI
 │   ├── app/
@@ -241,9 +242,10 @@ Check: http://localhost:8000/health. Interactive API docs: http://localhost:8000
 
 ### Run tests
 ```bash
-cd backend && npm test        # 71 API tests: auth 15, profile 20, career 9, roadmap 13, dashboard 6, recommendations 8
+cd backend && npm test        # 84 tests: API (auth 15, profile 20, career 9, roadmap 13, dashboard 6, recommendations 8), unit 8, regression 5
 cd backend && npm run api:check   # with the server running: 41 requests against every endpoint, then clean-up
-cd frontend && npm run test:e2e   # with all three services running: full workflow in Edge/Chrome (16 steps)
+cd frontend && npm run test:unit  # 11 unit tests for form validation and formatting (no server needed)
+cd frontend && npm run test:e2e   # with all three services running: full workflow in Edge/Chrome (17 steps)
 cd ai-service && pytest       # skill detection and normalization tests (15)
 ```
 
@@ -276,6 +278,7 @@ the frontend) and add your own values.
 - [x] Phase 1 Day 9: **Database design & integration** – schema diagram, indexes and validation, roadmap CRUD (M5 data layer), account deletion with related data, database scripts and [documentation](docs/DATABASE.md)
 - [x] Phase 1 Day 10: **Backend development & API integration** – dashboard summary API (M6), project recommendations API with a new `projects` collection (M7), request logging, AI-service health check, [API reference](docs/API.md), Postman collection and an end-to-end API check (71 tests, 41 live checks)
 - [x] Phase 1 Day 11: **Frontend–backend integration** – request timeouts and readable error messages, "Try again" on every page, login kept when the server is down, empty states, duplicate-submission lock, and a [browser test of the complete workflow](docs/INTEGRATION.md) (16 of 16 steps pass)
+- [x] Phase 1 Day 12: **Testing & debugging** – [50 test cases](docs/testing/TEST_CASES.md), unit tests for backend and frontend, exploratory testing, **8 bugs found and fixed** with regression tests (including a 500 crash after a career role is deleted and a memory leak in the login limiter), a SkillSync 404 page and a [testing report](docs/testing/TEST_REPORT.md)
 
 ### Next week (Phase 1, week 2)
 

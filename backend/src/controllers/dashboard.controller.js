@@ -9,7 +9,8 @@ export async function getDashboard(req, res, next) {
     const user = await User.findById(req.user.id).populate("targetRole");
     if (!user) return res.status(401).json({ message: "Account no longer exists" });
     const roadmap = await Roadmap.findOne({ user: user._id }).populate("role", "title");
-    const roadmapMatchesGoal = Boolean(roadmap && user.targetRole && roadmap.role._id.equals(user.targetRole._id));
+    // roadmap.role / user.targetRole are null when that career role was deleted (BUG-01)
+    const roadmapMatchesGoal = Boolean(roadmap?.role && user.targetRole && roadmap.role._id.equals(user.targetRole._id));
 
     let careerReadiness = { targetRole: null, matchPercentage: null, summary: null };
     if (user.targetRole) {
@@ -27,7 +28,7 @@ export async function getDashboard(req, res, next) {
       const week = roadmap.weeks.find((w) => w.tasks.some((t) => !t.done));
       const nextTask = week?.tasks.find((t) => !t.done);
       roadmapSummary = {
-        role: roadmap.role.title,
+        role: roadmap.role?.title ?? null,
         totalWeeks: roadmap.weeks.length,
         progress: roadmap.progress(),
         outdated: !roadmapMatchesGoal,

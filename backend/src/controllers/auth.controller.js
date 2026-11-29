@@ -11,7 +11,7 @@ export async function register(req, res, next) {
       return res.status(400).json({ message: "Please fix the highlighted fields", errors });
     }
 
-    const name = req.body.name.trim();
+    const name = req.body.name.trim().replace(/\s+/g, " "); // "Ali    Khan" -> "Ali Khan" (BUG-02)
     const email = req.body.email.trim().toLowerCase();
 
     if (await User.exists({ email })) {

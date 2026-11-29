@@ -11,6 +11,10 @@ export function errorHandler(err, req, res, next) {
   if (err.type === "entity.parse.failed") {
     return res.status(400).json({ message: "Request body must be valid JSON" });
   }
+  // Body larger than the 100 KB limit set in app.js (BUG-03: Express's raw text was returned)
+  if (err.type === "entity.too.large") {
+    return res.status(413).json({ message: "The request is too large. The maximum size is 100 KB." });
+  }
   // File upload problems (e.g. file larger than 2 MB)
   if (err instanceof multer.MulterError) {
     const message = err.code === "LIMIT_FILE_SIZE" ? "The file is too large. Maximum size is 2 MB." : "File upload failed";

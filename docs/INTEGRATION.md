@@ -86,7 +86,7 @@ data. This proves the data really reached MongoDB.
 ```bash
 # backend, AI service and frontend running
 cd frontend
-npm run test:e2e                      # 16 steps, prints PASS/FAIL
+npm run test:e2e                      # 17 steps, prints PASS/FAIL
 SHOTS=e2e/output npm run test:e2e     # also saves a screenshot per step and the list of API requests
 ```
 
@@ -100,8 +100,9 @@ SHOTS=e2e/output npm run test:e2e     # also saves a screenshot per step and the
 | 8 | Roadmap | created, one task ticked, progress saved |
 | 9–10 | Dashboard, Projects | same numbers as the API; level filter calls the API |
 | 11–13 | Failure simulation | server unreachable, HTTP 500, and backend down on page load: clear messages, Try again recovers, login kept |
-| 14–15 | Logout / login | duplicate e-mail (409) and wrong password (401) messages; correct login works |
-| 16 | Delete account | through the UI; the old password no longer logs in |
+| 14 | Unknown URL | SkillSync 404 page, 'Go to dashboard' works |
+| 15–16 | Logout / login | duplicate e-mail (409) and wrong password (401) messages; correct login works |
+| 17 | Delete account | through the UI; the old password no longer logs in |
 
 The test creates its own student (`e2e-<time>@example.com`) and deletes it at the end. If a step
 fails, the account is still removed through the API, so no test data is left behind.

@@ -17,9 +17,10 @@ npm run dev                  # http://localhost:3000
 | `e2e/` | Browser test of the complete workflow (`npm run test:e2e`, needs Edge or Chrome and all services running) |
 | `src/app/globals.css` | Skeuomorphic design system (`skeu-*` classes) |
 
-## End-to-end test
+## Tests
 
 ```bash
+npm run test:unit                    # form validation and formatting (no server needed)
 npm run test:e2e                     # backend, AI service and frontend must be running
 SHOTS=e2e/output npm run test:e2e    # also saves screenshots and the list of API requests
 ```

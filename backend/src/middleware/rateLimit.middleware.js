@@ -5,6 +5,8 @@
 // needed when running several servers.
 const MAX_FAILURES = 5;
 const WINDOW_MS = 15 * 60 * 1000; // 15 minutes
+export const LOGIN_WINDOW_MS = WINDOW_MS;
+const SWEEP_AT = 1000; // clean up expired records once this many are stored
 
 const failures = new Map(); // key -> { count, firstAt }
 
@@ -35,6 +37,19 @@ export function recordFailedLogin(req) {
   const entry = current(key);
   if (entry) entry.count += 1;
   else failures.set(key, { count: 1, firstAt: Date.now() });
+  if (failures.size >= SWEEP_AT) sweepExpiredFailures();
+}
+
+// Removes records older than the window. Before (BUG-05) a record was only removed when the same
+// e-mail/IP tried again, so the map kept growing with every new e-mail (memory leak).
+export function sweepExpiredFailures(now = Date.now()) {
+  for (const [key, entry] of failures) {
+    if (now - entry.firstAt > WINDOW_MS) failures.delete(key);
+  }
+}
+
+export function failedLoginCount() {
+  return failures.size;
 }
 
 export function clearFailedLogins(req) {

@@ -71,10 +71,13 @@ export async function getSkillGap(req, res, next) {
 // ---------------------------------------------------------------------------
 
 function roadmapView(roadmap, user) {
+  // After populate(), role is null if that career role was deleted (BUG-01); treat it as outdated.
+  const roleId = roadmap.role?._id ?? roadmap.role;
+  const goalId = user.targetRole?._id ?? user.targetRole;
   return {
     roadmap: { ...roadmap.toJSON(), progress: roadmap.progress() },
     // true when the student changed their target role after creating this roadmap
-    outdated: String(roadmap.role._id ?? roadmap.role) !== String(user.targetRole?._id ?? user.targetRole),
+    outdated: !roleId || !goalId || String(roleId) !== String(goalId),
   };
 }
 

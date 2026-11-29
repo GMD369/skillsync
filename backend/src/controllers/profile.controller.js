@@ -38,7 +38,7 @@ export async function updateProfile(req, res, next) {
       if (field === "skills") user.skills = cleanList(await normalizeSkills(cleanList(value)));
       else if (field === "interests") user.interests = cleanList(value);
       else if (field === "graduationYear") user[field] = value === "" || value === null ? null : Number(value);
-      else user[field] = value.trim();
+      else user[field] = value === null ? "" : value.trim().replace(/\s+/g, " "); // BUG-02, BUG-04
     }
     await user.save();
     res.json({ message: "Profile saved", user });

@@ -75,10 +75,11 @@ export function validateProfile(body = {}) {
   if (name !== undefined && (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 60)) {
     errors.name = "Name must be 2-60 characters";
   }
+  // null clears the field; anything that is not text gets its own message (BUG-04)
   for (const [field, value, label] of [["university", university, "University"], ["degree", degree, "Degree"]]) {
-    if (value !== undefined && (typeof value !== "string" || value.trim().length > 100)) {
-      errors[field] = `${label} must be at most 100 characters`;
-    }
+    if (value === undefined || value === null) continue;
+    if (typeof value !== "string") errors[field] = `${label} must be text`;
+    else if (value.trim().length > 100) errors[field] = `${label} must be at most 100 characters`;
   }
   if (graduationYear !== undefined && graduationYear !== null && graduationYear !== "") {
     const year = Number(graduationYear);

@@ -139,7 +139,7 @@ function RoadmapContent() {
             <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p className="skeu-engrave text-sm font-semibold text-indigo-100">Roadmap for</p>
-                <h2 className="skeu-engrave mt-1 text-2xl font-extrabold">{roadmap.role.title}</h2>
+                <h2 className="skeu-engrave mt-1 text-2xl font-extrabold">{roadmap.role?.title ?? "A career role that no longer exists"}</h2>
                 <p className="skeu-engrave mt-1 text-sm text-indigo-100">
                   {roadmap.progress.doneTasks} of {roadmap.progress.totalTasks} tasks done &middot; {roadmap.weeks.length} weeks
                 </p>
