@@ -25,11 +25,15 @@ export async function getProjectRecommendations(req, res, next) {
     const { limit, level, errors } = parseQuery(req.query);
     if (Object.keys(errors).length) return res.status(400).json({ message: "Invalid query parameters", errors });
 
-    const user = await User.findById(req.user.id).populate("targetRole");
+    // Parallel, read-only queries: lean() returns plain objects (no Mongoose documents needed),
+    // and only the fields shown on the page are loaded (Day 13).
+    const [user, projects] = await Promise.all([
+      User.findById(req.user.id).select("skills targetRole").populate("targetRole").lean(),
+      Project.find(level ? { level } : {}).select("title description level skills features estimatedHours").lean(),
+    ]);
     if (!user) return res.status(401).json({ message: "Account no longer exists" });
 
     const gap = user.targetRole ? compareSkills(user.skills, user.targetRole).skills : [];
-    const projects = await Project.find(level ? { level } : {});
     const ranked = rankProjects(projects, user.skills, gap);
 
     res.json({

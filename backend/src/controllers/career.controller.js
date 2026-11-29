@@ -16,7 +16,7 @@ function roleView(role) {
 // GET /api/career/roles (FR-08) - public list used on the role-selection page.
 export async function getRoles(req, res, next) {
   try {
-    const roles = await CareerRole.find().sort({ title: 1 });
+    const roles = await CareerRole.find().sort({ title: 1 }).lean(); // read-only list: plain objects are faster
     res.json({ roles: roles.map(roleView) });
   } catch (err) {
     next(err);

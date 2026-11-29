@@ -86,7 +86,7 @@ function RoadmapContent() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="skeu-badge skeu-badge-indigo inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold">
-            <Map className="h-3.5 w-3.5" aria-hidden="true" /> M5 &middot; Learning Roadmap
+            <Map className="h-3.5 w-3.5" aria-hidden="true" /> Learning Roadmap
           </span>
           <h1 className="skeu-emboss mt-4 text-3xl font-extrabold tracking-tight text-[#2a2733]">Your learning roadmap</h1>
           <p className="skeu-emboss mt-2 max-w-2xl text-[#5d5768]">

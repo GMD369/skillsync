@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, CircleAlert, Save, Target, Wrench } from "lucide-react";
+import { ArrowRight, Check, CircleAlert, Pencil, Save, Target, Wrench } from "lucide-react";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import Alert from "@/components/ui/Alert";
 import Button from "@/components/ui/Button";
@@ -16,36 +16,46 @@ const statusStyle = {
   missing: { label: "Missing", badge: "skeu-badge-red", Icon: CircleAlert },
 };
 
+// Day 13: a student who already has a goal sees the report first; the role list only opens
+// with "Change goal" (and is only loaded then, which saves a request on most visits).
 function SkillGapContent() {
   const { user, token, updateUser } = useAuth();
-  const [roles, setRoles] = useState([]);
+  const [choosing, setChoosing] = useState(!user.targetRole);
+  const [roles, setRoles] = useState(null); // null = not loaded yet
   const [selected, setSelected] = useState(user.targetRole || "");
   const [gap, setGap] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [loadError, setLoadError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
   const lock = useSubmitLock();
+  const gapRoleId = gap?.role.id;
 
+  // The report for the saved goal (skipped when it is already on screen, e.g. right after "Save goal").
   useEffect(() => {
+    if (!user.targetRole || gapRoleId === user.targetRole) return;
     let active = true;
-    const requests = [apiRequest("/career/roles")];
-    if (user.targetRole) requests.push(apiRequest("/career/skill-gap", { token }));
-    Promise.all(requests)
-      .then(([roleData, gapData]) => {
+    apiRequest("/career/skill-gap", { token })
+      .then((data) => { if (active) { setGap(data); setLoadError(""); } })
+      .catch((err) => {
         if (!active) return;
-        setRoles(roleData.roles);
-        if (gapData) setGap(gapData);
-        setLoadError("");
-      })
-      .catch((err) => active && setLoadError(`Career roles could not be loaded. ${err.message}`))
-      .finally(() => active && setLoading(false));
+        if (err.status === 400) setChoosing(true); // the saved goal no longer exists: choose again
+        else setLoadError(`Your skill-gap report could not be loaded. ${err.message}`);
+      });
     return () => { active = false; };
-  }, [token, user.targetRole, reloadKey]);
+  }, [token, user.targetRole, gapRoleId, reloadKey]);
+
+  // The list of roles is only needed while choosing a goal.
+  useEffect(() => {
+    if (!choosing || roles) return;
+    let active = true;
+    apiRequest("/career/roles")
+      .then((data) => { if (active) { setRoles(data.roles); setLoadError(""); } })
+      .catch((err) => active && setLoadError(`Career roles could not be loaded. ${err.message}`));
+    return () => { active = false; };
+  }, [choosing, roles, reloadKey]);
 
   const retry = () => {
-    setLoading(true);
     setLoadError("");
     setReloadKey((k) => k + 1);
   };
@@ -58,16 +68,15 @@ function SkillGapContent() {
       const saved = await apiRequest("/career/target-role", {
         method: "PUT", token, body: { roleId: selected },
       });
-      updateUser(saved.user);
       setGap(await apiRequest("/career/skill-gap", { token }));
+      updateUser(saved.user);
+      setChoosing(false);
     } catch (err) {
       setError(err.errors?.roleId || err.message);
     } finally {
       setSaving(false);
     }
   });
-
-  if (loading) return <p className="skeu-emboss p-8 text-center text-[#6b6476]" role="status">Loading career roles...</p>;
 
   if (loadError) {
     return (
@@ -76,14 +85,19 @@ function SkillGapContent() {
       </main>
     );
   }
+  if ((choosing && !roles) || (!choosing && !gap)) {
+    return <p className="skeu-emboss p-8 text-center text-[#6b6476]" role="status">Loading your career goal...</p>;
+  }
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">
       <header>
         <span className="skeu-badge skeu-badge-indigo inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold">
-          <Target className="h-3.5 w-3.5" aria-hidden="true" /> M4 &middot; Career &amp; Skill Gap
+          <Target className="h-3.5 w-3.5" aria-hidden="true" /> Career &amp; Skill Gap
         </span>
-        <h1 className="skeu-emboss mt-4 text-3xl font-extrabold tracking-tight text-[#2a2733]">Choose your career goal</h1>
+        <h1 className="skeu-emboss mt-4 text-3xl font-extrabold tracking-tight text-[#2a2733]">
+          {choosing ? "Choose your career goal" : "Your skill-gap report"}
+        </h1>
         <p className="skeu-emboss mt-2 max-w-2xl text-[#5d5768]">
           SkillSync compares your saved skills with the requirements of your selected role and shows what to learn next.
         </p>
@@ -91,39 +105,57 @@ function SkillGapContent() {
 
       {error && <div className="mt-6"><Alert>{error}</Alert></div>}
 
-      <section className="mt-8">
-        <h2 className="skeu-emboss text-lg font-bold text-[#2a2733]">1. Select a target role</h2>
-        {roles.length ? (
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="radiogroup" aria-label="Career roles">
-            {roles.map((role) => {
-              const checked = selected === role.id;
-              return (
-                <button key={role.id} type="button" role="radio" aria-checked={checked}
-                  onClick={() => { setSelected(role.id); setError(""); }}
-                  className={`skeu-card p-5 text-left transition ${checked ? "ring-2 ring-[#5246e6] ring-offset-2 ring-offset-[#e8e2d6]" : "hover:-translate-y-0.5"}`}>
-                  <span className={`${checked ? "skeu-check-done" : "skeu-check"} grid h-7 w-7 place-items-center`}>
-                    {checked && <Check className="h-4 w-4" strokeWidth={3} aria-hidden="true" />}
-                  </span>
-                  <h3 className="skeu-emboss mt-4 font-bold text-[#2a2733]">{role.title}</h3>
-                  <p className="skeu-emboss mt-1.5 text-sm leading-relaxed text-[#6b6476]">{role.description}</p>
-                  <p className="skeu-emboss mt-3 text-xs font-semibold text-[#4639d6]">{role.requiredSkills.length} required skills</p>
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          <Alert variant="info">No career roles are available yet. Run the backend career-role seed command.</Alert>
-        )}
-        <Button className="mt-5" onClick={analyze} loading={saving} disabled={!selected || !roles.length}>
-          {!saving && <Save className="h-4 w-4" aria-hidden="true" />}
-          {saving ? "Analyzing..." : gap ? "Update goal & analyze" : "Save goal & analyze skills"}
-        </Button>
-      </section>
+      {!choosing && (
+        <div className="skeu-well mt-6 flex flex-wrap items-center justify-between gap-3 p-4">
+          <p className="skeu-emboss text-sm text-[#5d5768]">
+            Career goal: <strong className="text-[#2a2733]">{gap.role.title}</strong>
+          </p>
+          <Button variant="secondary" size="sm" onClick={() => { setSelected(user.targetRole || ""); setChoosing(true); }}>
+            <Pencil className="h-4 w-4" aria-hidden="true" /> Change goal
+          </Button>
+        </div>
+      )}
 
-      {gap && (
-        <section className="mt-10" aria-live="polite">
-          <h2 className="skeu-emboss text-lg font-bold text-[#2a2733]">2. Your skill-gap report</h2>
-          <div className="skeu-gloss mt-4 rounded-2xl p-7 text-white">
+      {choosing && (
+        <section className="mt-8">
+          <h2 className="skeu-emboss text-lg font-bold text-[#2a2733]">Select a target role</h2>
+          {roles.length ? (
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="radiogroup" aria-label="Career roles">
+              {roles.map((role) => {
+                const checked = selected === role.id;
+                return (
+                  <button key={role.id} type="button" role="radio" aria-checked={checked}
+                    onClick={() => { setSelected(role.id); setError(""); }}
+                    className={`skeu-card p-5 text-left transition ${checked ? "ring-2 ring-[#5246e6] ring-offset-2 ring-offset-[#e8e2d6]" : "hover:-translate-y-0.5"}`}>
+                    <span className={`${checked ? "skeu-check-done" : "skeu-check"} grid h-7 w-7 place-items-center`}>
+                      {checked && <Check className="h-4 w-4" strokeWidth={3} aria-hidden="true" />}
+                    </span>
+                    <h3 className="skeu-emboss mt-4 font-bold text-[#2a2733]">{role.title}</h3>
+                    <p className="skeu-emboss mt-1.5 text-sm leading-relaxed text-[#6b6476]">{role.description}</p>
+                    <p className="skeu-emboss mt-3 text-xs font-semibold text-[#4639d6]">{role.requiredSkills.length} required skills</p>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <Alert variant="info">No career roles are available yet. Run the backend career-role seed command.</Alert>
+          )}
+          {/* sticky on phones, so the button is reachable without scrolling past every role */}
+          <div className="sticky bottom-3 z-10 mt-5 flex flex-wrap gap-2 sm:static">
+            <Button onClick={analyze} loading={saving} disabled={!selected || !roles.length} className="shadow-lg sm:shadow-none">
+              {!saving && <Save className="h-4 w-4" aria-hidden="true" />}
+              {saving ? "Analyzing..." : "Save goal & analyze skills"}
+            </Button>
+            {gap && (
+              <Button variant="secondary" onClick={() => { setChoosing(false); setError(""); }}>Cancel</Button>
+            )}
+          </div>
+        </section>
+      )}
+
+      {gap && !choosing && (
+        <section className="mt-6" aria-live="polite">
+          <div className="skeu-gloss rounded-2xl p-7 text-white">
             <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p className="skeu-engrave text-sm font-semibold text-indigo-100">Target role</p>
@@ -180,8 +212,15 @@ function SkillGapContent() {
                 ))}
               </dl>
               <p className="skeu-emboss mt-5 text-sm leading-relaxed text-[#6b6476]">
-                Missing skills will become the input for your personalized learning roadmap in M5.
+                {gap.summary.missing + gap.summary.inProgress > 0
+                  ? "Your learning roadmap turns the skills you still need into weekly tasks."
+                  : "You have every required skill for this role."}
               </p>
+              {gap.summary.missing + gap.summary.inProgress > 0 && (
+                <Button href="/roadmap" className="mt-4 w-full">
+                  Open my learning roadmap <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Button>
+              )}
             </aside>
           </div>
         </section>

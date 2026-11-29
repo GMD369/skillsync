@@ -37,6 +37,17 @@ suggestions and interview practice.
 - Roadmap tasks are generic templates per skill; personalized AI tasks with resources are not built yet.
 - The app runs locally only; it has not been deployed yet.
 
+## Screenshots
+
+| Dashboard | Skill gap report |
+|---|---|
+| ![Dashboard](docs/screenshots/app/dashboard.jpg) | ![Skill gap report](docs/screenshots/app/skill-gap.jpg) |
+| **Learning roadmap** | **Project ideas** |
+| ![Learning roadmap](docs/screenshots/app/roadmap.jpg) | ![Project ideas](docs/screenshots/app/projects.jpg) |
+
+Responsive from 390 px phones to 1440 px desktops; below 1024 px the navigation moves into a menu.
+Before/after comparisons and all screen sizes: [docs/UI_UX_PERFORMANCE.md](docs/UI_UX_PERFORMANCE.md).
+
 ## Architecture
 
 SkillSync uses a simple **three-tier architecture** with a separate AI service:
@@ -279,6 +290,7 @@ the frontend) and add your own values.
 - [x] Phase 1 Day 10: **Backend development & API integration** – dashboard summary API (M6), project recommendations API with a new `projects` collection (M7), request logging, AI-service health check, [API reference](docs/API.md), Postman collection and an end-to-end API check (71 tests, 41 live checks)
 - [x] Phase 1 Day 11: **Frontend–backend integration** – request timeouts and readable error messages, "Try again" on every page, login kept when the server is down, empty states, duplicate-submission lock, and a [browser test of the complete workflow](docs/INTEGRATION.md) (16 of 16 steps pass)
 - [x] Phase 1 Day 12: **Testing & debugging** – [50 test cases](docs/testing/TEST_CASES.md), unit tests for backend and frontend, exploratory testing, **8 bugs found and fixed** with regression tests (including a 500 crash after a career role is deleted and a memory leak in the login limiter), a SkillSync 404 page and a [testing report](docs/testing/TEST_REPORT.md)
+- [x] Phase 1 Day 13: **UI/UX & performance** – review at 4 screen sizes; fixed the tablet navigation, clearer labels, skill-gap report first on phones, "Up next" dashboard card, larger tap targets; project filters without extra requests, parallel and lean database queries, unused font / component / packages removed ([details](docs/UI_UX_PERFORMANCE.md))
 
 ### Next week (Phase 1, week 2)
 

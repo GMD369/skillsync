@@ -3,6 +3,13 @@
 // and easier to start when it also uses skills they ALREADY have.
 
 const LEVEL_ORDER = { beginner: 0, intermediate: 1, advanced: 2 };
+
+// Works with Mongoose documents and with plain objects from lean() queries.
+function toView(project) {
+  if (typeof project.toJSON === "function") return project.toJSON();
+  const { _id, __v, ...rest } = project; // eslint-disable-line no-unused-vars
+  return { id: String(_id), ...rest };
+}
 const lower = (list) => new Set(list.map((s) => s.trim().toLowerCase()));
 
 // projects: Project documents; userSkills: string[]; gapSkills: compareSkills().skills (or [] with no role)
@@ -18,7 +25,7 @@ export function rankProjects(projects, userSkills, gapSkills = []) {
       // Missing skills count most, known skills make the project easier, unrelated skills add work.
       const score = practises.length * 3 + uses.length - other;
       return {
-        project: project.toJSON(),
+        project: toView(project),
         match: {
           score,
           practisesMissingSkills: practises,

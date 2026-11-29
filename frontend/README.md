@@ -11,7 +11,7 @@ npm run dev                  # http://localhost:3000
 | Folder | Contents |
 |--------|----------|
 | `src/app/` | Pages (one folder = one route): landing, login, register, dashboard, profile, skill-gap, roadmap, projects |
-| `src/components/` | `auth/` (ProtectedRoute, AuthLayout), `layout/` (Navbar, Footer, ComingSoon), `profile/` (profile cards), `ui/` (Button, FormField, TagInput, Alert, LoadError, Logo) |
+| `src/components/` | `auth/` (ProtectedRoute, AuthLayout), `layout/` (Navbar, Footer), `profile/` (profile cards), `ui/` (Button with primary/secondary/ghost/light styles and sm/md/lg/icon sizes, FormField, TagInput, Alert, LoadError, Logo) |
 | `src/context/AuthContext.js` | Logged-in user and token shared across the app |
 | `src/lib/` | `api.js` (all backend calls: base URL, token, timeouts, error messages), `useSubmitLock.js`, validation rules, formatting |
 | `e2e/` | Browser test of the complete workflow (`npm run test:e2e`, needs Edge or Chrome and all services running) |

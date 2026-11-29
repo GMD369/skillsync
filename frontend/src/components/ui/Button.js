@@ -13,6 +13,8 @@ const sizes = {
   sm: "h-9 px-3.5 text-sm rounded-lg",
   md: "h-11 px-5 text-sm rounded-xl",
   lg: "h-12 px-6 text-base rounded-xl",
+  // square icon-only button (Day 13: replaces "w-10 px-0" overrides that clashed with px-3.5 and squashed the icon)
+  icon: "h-10 w-10 rounded-xl",
 };
 
 export default function Button({

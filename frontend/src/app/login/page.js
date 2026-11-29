@@ -67,7 +67,7 @@ export default function LoginPage() {
 
       <p className="skeu-emboss mt-8 text-center text-sm text-[#6b6476]">
         New to SkillSync?{" "}
-        <Link href="/register" className="font-bold text-[#4639d6] hover:text-[#2a2192]">Create a free account</Link>
+        <Link href="/register" className="inline-block py-2 font-bold text-[#4639d6] hover:text-[#2a2192]">Create a free account</Link>
       </p>
     </AuthLayout>
   );

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Check, GraduationCap, Mail, Pencil, Sparkles, Target, Wrench } from "lucide-react";
+import { ArrowRight, CalendarDays, Check, CheckCircle2, GraduationCap, Mail, Map, Pencil, Sparkles, Target, Wrench } from "lucide-react";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import { useAuth } from "@/context/AuthContext";
 import { formatDate, initials } from "@/lib/format";
@@ -10,7 +10,7 @@ import { apiRequest } from "@/lib/api";
 import LoadError from "@/components/ui/LoadError";
 
 // Dashboard - only visible to logged-in students.
-// Readiness, roadmap progress and the checklist come from GET /api/dashboard (M6).
+// Readiness, roadmap progress, the next task and the checklist come from GET /api/dashboard (M6).
 function DashboardContent() {
   const { user, token } = useAuth();
   const [summary, setSummary] = useState(null);
@@ -46,17 +46,17 @@ function DashboardContent() {
 
   const stats = [
     {
-      icon: Target,
+      icon: Target, href: "/skill-gap",
       label: "Career readiness",
       value: pending ? "…" : readiness?.matchPercentage != null ? `${readiness.matchPercentage}%` : "–",
       note: readiness?.targetRole ? `Skill match for ${readiness.targetRole.title}` : "Choose a career goal first",
     },
     {
-      icon: Wrench, label: "Skills added", value: skills.length,
+      icon: Wrench, href: "/profile", label: "Skills added", value: skills.length,
       note: user.resume ? `${user.resume.detectedSkills.length} detected in your resume` : "Add skills or upload your resume",
     },
     {
-      icon: CalendarDays, label: "Roadmap progress",
+      icon: CalendarDays, href: "/roadmap", label: "Roadmap progress",
       value: pending ? "…" : roadmap ? `${roadmap.progress.percentage}%` : "–",
       note: !roadmap
         ? `Member since ${formatDate(user.createdAt)}`
@@ -66,18 +66,24 @@ function DashboardContent() {
     },
   ];
 
+  // The banner text follows the student's progress instead of always saying "complete the steps".
+  const allDone = completed === checklist.length;
+  const greeting = !allDone
+    ? `${completed} of ${checklist.length} setup steps done. Complete the rest to get your skill-gap report and roadmap.`
+    : roadmap?.currentWeek
+      ? `You are on week ${roadmap.currentWeek.week} of ${roadmap.totalWeeks}: ${roadmap.currentWeek.skill}. Keep going!`
+      : "You finished your learning roadmap. Add your new skills to your profile to raise your readiness.";
+
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">
+    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
       {/* Glossy welcome banner */}
-      <section className="skeu-gloss rounded-2xl p-8">
+      <section className="skeu-gloss rounded-2xl p-6 sm:p-8">
         <div className="relative z-10">
           <p className="skeu-engrave flex items-center gap-2 text-sm font-semibold text-indigo-100">
             <Sparkles className="h-4 w-4" aria-hidden="true" /> Your career journey
           </p>
-          <h1 className="skeu-engrave mt-2 text-3xl font-extrabold tracking-tight">Welcome, {firstName}!</h1>
-          <p className="skeu-engrave mt-2 max-w-xl text-indigo-100">
-            You are logged in. Complete the steps below to get your personalized skill gap report and roadmap.
-          </p>
+          <h1 className="skeu-engrave mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">Welcome, {firstName}!</h1>
+          <p className="skeu-engrave mt-2 max-w-xl text-indigo-100" aria-live="polite">{pending ? "Loading your progress..." : greeting}</p>
         </div>
       </section>
 
@@ -93,8 +99,9 @@ function DashboardContent() {
 
       {/* Stat cards */}
       <section className="mt-7 grid gap-5 sm:grid-cols-3">
-        {stats.map(({ icon: Icon, label, value, note }) => (
-          <div key={label} className="skeu-card p-5">
+        {stats.map(({ icon: Icon, href, label, value, note }) => (
+          <Link key={label} href={href} className="skeu-card block p-5 transition hover:-translate-y-0.5 focus-visible:outline-none
+            focus-visible:ring-2 focus-visible:ring-indigo-500">
             <div className="flex items-center justify-between">
               <p className="skeu-emboss text-sm font-semibold text-[#6b6476]">{label}</p>
               <span className="skeu-tile grid h-10 w-10 place-items-center rounded-xl">
@@ -103,50 +110,93 @@ function DashboardContent() {
             </div>
             <p className="skeu-emboss mt-3 text-2xl font-extrabold text-[#2a2733]">{value}</p>
             <p className="skeu-emboss mt-1 text-xs text-[#8d8577]">{note}</p>
-          </div>
+          </Link>
         ))}
       </section>
 
       <div className="mt-7 grid gap-6 lg:grid-cols-3">
-        {/* Getting started checklist */}
-        <section className="skeu-card p-6 lg:col-span-2">
-          <div className="flex items-center justify-between">
-            <h2 className="skeu-emboss text-lg font-bold text-[#2a2733]">Getting started</h2>
-            <span className="skeu-badge skeu-badge-indigo rounded-full px-2.5 py-0.5 text-xs font-bold">
-              {completed} of {checklist.length} done
-            </span>
-          </div>
-          <div className="skeu-track mt-4 h-3.5" role="progressbar" aria-valuenow={percent}
-            aria-valuemin={0} aria-valuemax={100} aria-label="Getting started progress">
-            <div className="skeu-fill h-3.5 transition-all" style={{ width: `${percent}%` }} />
-          </div>
-          <ul className="skeu-well mt-5 divide-y divide-black/5 px-4">
-            {checklist.map((item) => (
-              <li key={item.label} className="flex items-center justify-between py-3.5">
-                <span className="flex items-center gap-3">
-                  <span className={`${item.done ? "skeu-check-done" : "skeu-check"} grid h-6 w-6 place-items-center`}>
-                    {item.done && <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" />}
+        {allDone && roadmap ? (
+          /* Everything is set up: the most useful thing is the next task (Day 13) */
+          <section className="skeu-card p-6 lg:col-span-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="skeu-emboss text-lg font-bold text-[#2a2733]">Up next</h2>
+              <span className="skeu-badge skeu-badge-green flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold">
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> All {checklist.length} setup steps done
+              </span>
+            </div>
+            {roadmap.currentWeek ? (
+              <div className="skeu-well mt-4 p-5">
+                <p className="skeu-emboss text-xs font-bold uppercase tracking-wide text-[#8d8577]">
+                  Week {roadmap.currentWeek.week} of {roadmap.totalWeeks} &middot; {roadmap.currentWeek.skill}
+                </p>
+                <p className="skeu-emboss mt-1.5 text-lg font-bold text-[#2a2733]">{roadmap.currentWeek.nextTask.title}</p>
+              </div>
+            ) : (
+              <p className="skeu-well skeu-emboss mt-4 p-5 font-semibold text-[#3b3646]">Every roadmap task is done. Well done!</p>
+            )}
+            <div className="mt-5 flex items-center justify-between text-sm">
+              <span className="skeu-emboss font-semibold text-[#5d5768]">Roadmap progress</span>
+              <span className="skeu-emboss font-bold text-[#2a2733]">
+                {roadmap.progress.doneTasks} of {roadmap.progress.totalTasks} tasks
+              </span>
+            </div>
+            <div className="skeu-track mt-2 h-3.5" role="progressbar" aria-valuenow={roadmap.progress.percentage}
+              aria-valuemin={0} aria-valuemax={100} aria-label="Roadmap progress">
+              <div className="skeu-fill h-3.5 transition-all" style={{ width: `${roadmap.progress.percentage}%` }} />
+            </div>
+            {roadmap.outdated && (
+              <p className="skeu-emboss mt-3 text-xs text-[#8d8577]">Your career goal changed. Regenerate the roadmap to match it.</p>
+            )}
+            <div className="mt-5 flex flex-wrap gap-2">
+              <Link href="/roadmap" className="skeu-btn skeu-btn-primary inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold">
+                <Map className="h-4 w-4" aria-hidden="true" /> Open roadmap
+              </Link>
+              <Link href="/projects" className="skeu-btn skeu-btn-secondary inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold">
+                Find a practice project <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </section>
+        ) : (
+          /* Getting started checklist */
+          <section className="skeu-card p-6 lg:col-span-2">
+            <div className="flex items-center justify-between">
+              <h2 className="skeu-emboss text-lg font-bold text-[#2a2733]">Getting started</h2>
+              <span className="skeu-badge skeu-badge-indigo rounded-full px-2.5 py-0.5 text-xs font-bold">
+                {completed} of {checklist.length} done
+              </span>
+            </div>
+            <div className="skeu-track mt-4 h-3.5" role="progressbar" aria-valuenow={percent}
+              aria-valuemin={0} aria-valuemax={100} aria-label="Getting started progress">
+              <div className="skeu-fill h-3.5 transition-all" style={{ width: `${percent}%` }} />
+            </div>
+            <ul className="skeu-well mt-5 divide-y divide-black/5 px-4">
+              {checklist.map((item) => (
+                <li key={item.label} className="flex items-center justify-between gap-3 py-3.5">
+                  <span className="flex items-center gap-3">
+                    <span className={`${item.done ? "skeu-check-done" : "skeu-check"} grid h-6 w-6 shrink-0 place-items-center`}>
+                      {item.done && <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" />}
+                    </span>
+                    <span className={`skeu-emboss ${item.done ? "text-[#9b9384] line-through" : "font-semibold text-[#3b3646]"}`}>
+                      {item.label}
+                    </span>
                   </span>
-                  <span className={`skeu-emboss ${item.done ? "text-[#9b9384] line-through" : "font-semibold text-[#3b3646]"}`}>
-                    {item.label}
-                  </span>
-                </span>
-                {!item.done && item.href && (
-                  <Link href={item.href}
-                    className="skeu-btn skeu-btn-secondary flex h-8 items-center gap-1 rounded-lg px-3 text-xs font-bold">
-                    Start <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
+                  {!item.done && item.href && (
+                    <Link href={item.href} aria-label={`Start: ${item.label}`}
+                      className="skeu-btn skeu-btn-secondary flex h-9 shrink-0 items-center gap-1 rounded-lg px-3 text-xs font-bold">
+                      Start <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {/* Profile summary card (data from the Profile module) */}
         <section className="skeu-card p-6">
           <div className="flex items-center justify-between">
             <h2 className="skeu-emboss text-lg font-bold text-[#2a2733]">Your profile</h2>
-            <Link href="/profile" className="skeu-btn skeu-btn-secondary flex h-8 items-center gap-1 rounded-lg px-3 text-xs font-bold">
+            <Link href="/profile" className="skeu-btn skeu-btn-secondary flex h-9 items-center gap-1 rounded-lg px-3 text-xs font-bold">
               <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit
             </Link>
           </div>

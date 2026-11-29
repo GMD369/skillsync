@@ -180,7 +180,7 @@ try {
   // ---------------------------------------------------------------- 5. Dashboard + projects
   await step("Dashboard: shows the same readiness and roadmap progress as the API", async () => {
     await page.click("text=Dashboard");
-    await page.waitForText("5 of 5 done");
+    await page.waitForText("All 5 setup steps done");
     const summary = await fromBackend("/dashboard");
     check(await page.hasText(`${summary.careerReadiness.matchPercentage}%`), "readiness differs");
     check(await page.hasText(`Week ${summary.roadmap.currentWeek.week} of ${summary.roadmap.totalWeeks}`), "current week differs");
@@ -189,11 +189,16 @@ try {
 
   await step("Projects: recommendations load and the level filter works", async () => {
     await page.click("text=Projects");
-    await page.waitForText("matching projects");
+    await page.waitForText("best match first");
+    const requestsBefore = apiCount("GET", "/recommendations/projects");
     await page.click("text=Beginner");
-    await page.waitFor("[...document.querySelectorAll('[aria-pressed=true]')].some((b) => b.innerText === 'Beginner')");
-    await page.waitFor("!document.body.innerText.includes('Updating...')");
-    check(apiCount("GET", "/recommendations/projects") >= 2, "filter did not call the API");
+    await page.waitFor("[...document.querySelectorAll('[aria-pressed=true]')].some((b) => b.innerText.startsWith('Beginner'))");
+    await page.waitForText("beginner project");
+    // Day 13: the filter works in the browser, so it must not send another request
+    check(apiCount("GET", "/recommendations/projects") === requestsBefore, "the filter sent a new API request");
+    // only visible level badges (Next.js keeps earlier pages hidden in the document)
+    const levels = await page.eval("[...document.querySelectorAll('li .skeu-badge.capitalize')].filter((e) => e.offsetParent !== null).map((e) => e.innerText.toLowerCase())");
+    check(levels.length > 0 && levels.every((l) => l === "beginner"), `non-beginner cards shown: ${levels}`);
     await shot("projects");
   });
 
@@ -206,7 +211,7 @@ try {
     await shot("error_dashboard_unreachable");
     await page.stopFailing();
     await page.click("text=Try again");
-    await page.waitForText("5 of 5 done");
+    await page.waitForText("All 5 setup steps done");
     check(!(await page.hasText("Your progress could not be")), "error message still shown after recovery");
   });
 
@@ -217,7 +222,7 @@ try {
     await shot("error_projects_500");
     await page.stopFailing();
     await page.click("text=Try again");
-    await page.waitForText("matching projects");
+    await page.waitForText("best match first");
   });
 
   await step("Error handling: backend down on page load keeps the student logged in", async () => {
@@ -267,7 +272,7 @@ try {
     await page.type("#password", student.password);
     await page.click("text=Log in");
     await page.waitFor("location.pathname === '/dashboard'");
-    await page.waitForText("5 of 5 done");
+    await page.waitForText("All 5 setup steps done");
   });
 
   // ---------------------------------------------------------------- 8. Clean-up through the UI

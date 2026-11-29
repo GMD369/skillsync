@@ -47,10 +47,10 @@ export default function TagInput({ id, label, values, onChange, placeholder, max
       {values.length > 0 && (
         <ul className="mt-1 flex flex-wrap gap-2" aria-label={label}>
           {values.map((v) => (
-            <li key={v} className="skeu-chip flex items-center gap-1 rounded-full py-1 pl-3 pr-1 text-sm font-semibold">
+            <li key={v} className="skeu-chip flex items-center gap-0.5 rounded-full py-1 pl-3 pr-0.5 text-sm font-semibold">
               {v}
               <button type="button" onClick={() => onChange(values.filter((x) => x !== v))}
-                className="grid h-5 w-5 place-items-center rounded-full text-[#6b6476] hover:bg-black/10 hover:text-[#b2302a]"
+                className="-my-1.5 grid h-8 w-8 place-items-center rounded-full text-[#6b6476] hover:bg-black/10 hover:text-[#b2302a]"
                 aria-label={`Remove ${v}`}>
                 <X className="h-3.5 w-3.5" />
               </button>

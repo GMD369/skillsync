@@ -35,8 +35,9 @@ export default function Navbar() {
     router.push("/login");
   };
 
+  // whitespace-nowrap: "Skill Gap" used to wrap onto two lines on tablets.
   const linkClass = (href) =>
-    `flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+    `flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
       pathname === href ? "skeu-tab-active" : "skeu-emboss text-[#4a4555] hover:text-[#2a2733]"
     }`;
 
@@ -46,9 +47,10 @@ export default function Navbar() {
         <Logo href={user ? "/dashboard" : "/"} />
 
         {!loading && user && (
-          <div className="hidden items-center gap-1 rounded-xl p-1 md:flex">
+          <div className="hidden items-center gap-1 rounded-xl p-1 lg:flex">
             {privateLinks.map(({ href, label, icon: Icon }) => (
-              <Link key={href} href={href} className={linkClass(href)}>
+              <Link key={href} href={href} className={linkClass(href)}
+                aria-current={pathname === href ? "page" : undefined}>
                 <Icon className="h-4 w-4" aria-hidden="true" />
                 {label}
               </Link>
@@ -61,7 +63,7 @@ export default function Navbar() {
           <div className="flex items-center gap-2">
             {user ? (
               <>
-                <div className="hidden items-center gap-3 md:flex">
+                <div className="hidden items-center gap-3 lg:flex">
                   <span className="skeu-appicon grid h-9 w-9 place-items-center rounded-full text-sm font-bold text-white"
                     title={user.email}>
                     <span className="skeu-engrave relative z-10">{initials(user.name)}</span>
@@ -70,9 +72,10 @@ export default function Navbar() {
                     <LogOut className="h-4 w-4" aria-hidden="true" /> Logout
                   </Button>
                 </div>
-                <Button variant="secondary" size="sm" className="w-10 px-0 md:hidden"
-                  onClick={() => setOpen(!open)} aria-label="Toggle menu" aria-expanded={open}>
-                  {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+                <Button variant="secondary" size="icon" className="lg:hidden"
+                  onClick={() => setOpen(!open)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open}
+                  aria-controls="mobile-menu">
+                  {open ? <X className="h-5 w-5 shrink-0" aria-hidden="true" /> : <Menu className="h-5 w-5 shrink-0" aria-hidden="true" />}
                 </Button>
               </>
             ) : (
@@ -86,15 +89,20 @@ export default function Navbar() {
       </nav>
 
       {/* Mobile menu */}
+      {/* Mobile and tablet menu (below 1024 px) */}
       {open && user && (
-        <div className="border-t border-[#b9b4aa] px-4 py-3 md:hidden">
-          {privateLinks.map(({ href, label, icon: Icon }) => (
-            <Link key={href} href={href} className={linkClass(href)} onClick={() => setOpen(false)}>
-              <Icon className="h-4 w-4" aria-hidden="true" /> {label}
-            </Link>
-          ))}
+        <div id="mobile-menu" className="border-t border-[#b9b4aa] px-4 py-3 lg:hidden">
+          <p className="skeu-emboss truncate px-3 pb-2 text-xs font-semibold text-[#6b6476]">Signed in as {user.name}</p>
+          <div className="grid gap-1 sm:grid-cols-2">
+            {privateLinks.map(({ href, label, icon: Icon }) => (
+              <Link key={href} href={href} className={`${linkClass(href)} min-h-11`} onClick={() => setOpen(false)}
+                aria-current={pathname === href ? "page" : undefined}>
+                <Icon className="h-4 w-4" aria-hidden="true" /> {label}
+              </Link>
+            ))}
+          </div>
           <button onClick={handleLogout}
-            className="skeu-emboss mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-[#b2302a]">
+            className="skeu-emboss mt-1 flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-[#b2302a]">
             <LogOut className="h-4 w-4" aria-hidden="true" /> Logout
           </button>
         </div>

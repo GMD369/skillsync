@@ -72,7 +72,7 @@ export default function RegisterPage() {
 
       <p className="skeu-emboss mt-8 text-center text-sm text-[#6b6476]">
         Already have an account?{" "}
-        <Link href="/login" className="font-bold text-[#4639d6] hover:text-[#2a2192]">Log in</Link>
+        <Link href="/login" className="inline-block py-2 font-bold text-[#4639d6] hover:text-[#2a2192]">Log in</Link>
       </p>
     </AuthLayout>
   );

@@ -6,9 +6,12 @@ import { compareSkills } from "../services/skillGap.js";
 // career readiness, roadmap progress with the current week, and the getting-started checklist.
 export async function getDashboard(req, res, next) {
   try {
-    const user = await User.findById(req.user.id).populate("targetRole");
+    // The two queries do not depend on each other, so they run in parallel (Day 13).
+    const [user, roadmap] = await Promise.all([
+      User.findById(req.user.id).populate("targetRole"),
+      Roadmap.findOne({ user: req.user.id }).populate("role", "title"),
+    ]);
     if (!user) return res.status(401).json({ message: "Account no longer exists" });
-    const roadmap = await Roadmap.findOne({ user: user._id }).populate("role", "title");
     // roadmap.role / user.targetRole are null when that career role was deleted (BUG-01)
     const roadmapMatchesGoal = Boolean(roadmap?.role && user.targetRole && roadmap.role._id.equals(user.targetRole._id));
 
