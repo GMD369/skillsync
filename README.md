@@ -10,6 +10,11 @@ suggestions and interview practice.
 
 ## Current Status
 
+**Overall: Working MVP (end of November 2026).** The full student journey works: register → profile → resume
+(AI skill detection) → career goal → skill gap → roadmap → dashboard → project ideas.
+Progress report: **[docs/PROGRESS_REPORT.md](docs/PROGRESS_REPORT.md)** · December plan:
+**[docs/ROADMAP_DECEMBER.md](docs/ROADMAP_DECEMBER.md)**.
+
 | Module | Status |
 |--------|--------|
 | **M1 – Authentication** | ✅ Register, login, logout, JWT-protected pages, brute-force protection ([docs](docs/modules/M1-authentication.md)) |
@@ -57,9 +62,12 @@ SkillSync uses a simple **three-tier architecture** with a separate AI service:
 - **Frontend** (Next.js) is the only part the student sees. It talks only to the backend API.
 - **Backend** (Express) handles authentication, business logic and the database. It calls the AI
   service when AI work is needed.
-- **AI Service** (FastAPI) handles resume analysis and LLM tasks. Keeping it separate lets it use
-  Python's AI libraries and change without touching the main API.
-- **MongoDB Atlas** stores users, career roles, roadmaps and project ideas. **Cloudinary** stores resume files.
+- **AI Service** (FastAPI) reads resume PDFs, detects skills and normalizes skill names. LLM features
+  (roadmap tasks, interview feedback) are planned for December. Keeping it separate lets it use Python's
+  AI libraries and change without touching the main API.
+- **MongoDB** (local now, Atlas for deployment) stores users, career roles, roadmaps and project ideas.
+  Resume PDFs are stored on the server's disk for now (Cloudinary planned).
+- Solid boxes in the diagram are built and working; dashed boxes are planned.
 
 ### Database
 
@@ -78,7 +86,7 @@ plan with tasks) and **projects** (portfolio ideas with skills, added on Day 10)
 | Input | Process | Output |
 |-------|---------|--------|
 | Account details (name, email, password) | Validate, hash password, issue JWT | Logged-in student |
-| Resume PDF and manually entered skills | Extract text, detect skills (pdfplumber + spaCy) | List of current skills |
+| Resume PDF and manually entered skills | Extract text, detect skills (pdfplumber + rule-based matching) | List of current skills |
 | Target career role | Compare current skills with the role's required skills | Skill gap: done / in progress / missing |
 | Missing skills | LLM builds a week-by-week plan | Personalized learning roadmap |
 | Completed tasks, interview answers | Update progress, evaluate answers with LLM | Readiness score, feedback, recommendations |
@@ -212,16 +220,19 @@ Modules are built in order of dependency, with the core features first:
 
 | Layer      | Technology                                  |
 |------------|---------------------------------------------|
-| Frontend   | Next.js, React.js, Tailwind CSS             |
-| Backend    | Node.js, Express.js, Mongoose, JWT, bcrypt  |
-| Database   | MongoDB Atlas                               |
-| AI Service | Python, FastAPI, pdfplumber, spaCy, LangChain, LLM API |
-| Storage    | Cloudinary (resume files)                   |
-| Deployment | Vercel (frontend), Render (backend + AI)    |
+| Frontend   | Next.js 16, React 19, Tailwind CSS 4, Lucide icons |
+| Backend    | Node.js, Express 5, Mongoose, JWT, bcrypt, Multer |
+| Database   | MongoDB 7 (local); MongoDB Atlas for deployment |
+| AI Service | Python, FastAPI, pdfplumber, rule-based skill detection; LLM API planned |
+| Testing    | node:test, Pytest, browser test via Chrome DevTools Protocol, Postman |
+| Storage    | Server disk now; Cloudinary planned (resume files) |
+| Deployment | Planned: Vercel (frontend), Render (backend + AI service) |
 
 ## Getting Started
 
 **Prerequisites:** Node.js 20+, Python 3.10+, Git, MongoDB (local install or a MongoDB Atlas connection string)
+
+Start MongoDB first. Use three terminals, one per service. On Windows, use `copy` instead of `cp`.
 
 ### 1. Frontend (http://localhost:3000)
 ```bash
@@ -250,6 +261,14 @@ cp .env.example .env
 uvicorn app.main:app --reload --port 8000
 ```
 Check: http://localhost:8000/health. Interactive API docs: http://localhost:8000/docs
+
+### 4. Load the starting data (first time only)
+```bash
+cd backend
+npm run seed:roles      # the 5 career roles
+npm run seed:projects   # the 21 portfolio project ideas
+```
+Then open http://localhost:3000, create an account and follow the dashboard steps.
 
 ### Run tests
 ```bash
@@ -291,19 +310,17 @@ the frontend) and add your own values.
 - [x] Phase 1 Day 11: **Frontend–backend integration** – request timeouts and readable error messages, "Try again" on every page, login kept when the server is down, empty states, duplicate-submission lock, and a [browser test of the complete workflow](docs/INTEGRATION.md) (16 of 16 steps pass)
 - [x] Phase 1 Day 12: **Testing & debugging** – [50 test cases](docs/testing/TEST_CASES.md), unit tests for backend and frontend, exploratory testing, **8 bugs found and fixed** with regression tests (including a 500 crash after a career role is deleted and a memory leak in the login limiter), a SkillSync 404 page and a [testing report](docs/testing/TEST_REPORT.md)
 - [x] Phase 1 Day 13: **UI/UX & performance** – review at 4 screen sizes; fixed the tablet navigation, clearer labels, skill-gap report first on phones, "Up next" dashboard card, larger tap targets; project filters without extra requests, parallel and lean database queries, unused font / component / packages removed ([details](docs/UI_UX_PERFORMANCE.md))
+- [x] Phase 1 Day 14: **Progress review** – requirements check, fresh-clone install and production build verified,
+  repository audit (no secrets, no temporary files), updated [architecture diagram](docs/diagrams/architecture.png),
+  [progress report](docs/PROGRESS_REPORT.md) and [December roadmap](docs/ROADMAP_DECEMBER.md)
 
-### Next week (Phase 1, week 2)
+### December 2026 plan
 
-| Day | Goal |
-|-----|------|
-| 1 | Research required skills for the 5 career roles; seed script for `CareerRole` |
-| 2 | `GET /api/career/roles`, role selection page, save target role |
-| 3 | Skill-gap logic (done / missing, match %) with unit tests |
-| 4 | Skill Gap results page; connect the readiness score to the dashboard |
-| 5 | LLM prompt + `/roadmap/generate` (JSON output, validation, error handling) |
-| 6 | Roadmap page with weekly tasks and progress saving |
-| 7 | Testing, bug fixes, README and weekly review |
+| Week | Milestone |
+|------|-----------|
+| 1–7 Dec | M5 AI roadmap generation (LLM, validated JSON, template fallback) |
+| 8–14 Dec | M7 internship recommendations + M6 progress chart |
+| 15–21 Dec | M8 AI interview preparation |
+| 22–31 Dec | Security hardening, CI (GitHub Actions) and deployment (Vercel, Render, Atlas, Cloudinary) |
 
-- [x] M4 Career roles & Skill Gap Analysis
-- [x] M5 Learning Roadmap – database, API and page (template tasks)
-- [ ] M5 AI roadmap generation (`/roadmap/generate` with an LLM)
+Details: [docs/ROADMAP_DECEMBER.md](docs/ROADMAP_DECEMBER.md).
